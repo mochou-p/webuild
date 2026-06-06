@@ -1,0 +1,10 @@
+# mochou-p/webuild/Cargo.toml
+
+[workspace]
+resolver = "3"
+members  = [
+    "examples/usage",
+    "crates/webuild",
+    "crates/webuild_macros"
+]
+

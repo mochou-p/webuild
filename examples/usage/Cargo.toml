@@ -1,0 +1,11 @@
+# mochou-p/webuild/examples/usage/Cargo.toml
+
+[package]
+publish = false
+name    = "usage"
+version = "0.0.0"
+edition = "2024"
+
+[dependencies]
+webuild = { path = "../../crates/webuild", features = ["macros"] }
+
