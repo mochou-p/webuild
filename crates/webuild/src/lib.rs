@@ -11,7 +11,11 @@ pub use webuild_macros as macros;
 
 
 pub fn document<'a>(tags: impl IntoIterator<Item = &'a Tag>) -> String {
-    tags.into_iter().map(Tag::child_html).collect()
+    tags.into_iter().map(|tag| tag.child_html(false)).collect()
+}
+
+pub fn application<'a>(tags: impl IntoIterator<Item = &'a Tag>) -> String {
+    tags.into_iter().map(|tag| tag.child_html(true)).collect()
 }
 
 pub fn stylesheet(rules: Vec<(impl AsRef<str>, Vec<(impl AsRef<str>, impl AsRef<str>)>)>) -> String {

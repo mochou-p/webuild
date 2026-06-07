@@ -9,19 +9,10 @@ use std::path::Path;
 
 
 fn main() {
-    let document = webuild::document(&[
-        Tag::new("html").children(&[
-            Tag::new("head").children(&[
-                Tag::new("link").attributes(&[
-                    ("rel",  "stylesheet"),
-                    ("href", "style.css" )
-                ])
-            ]),
-            Tag::new("body").children(&[
-                Tag::new("h1").children(&["hello world"])
-            ])
-        ])
-    ]);
+    let document = webuild::DocumentBuilder::default()
+        .with_css("style.css")
+        .with_body_children(&[Tag::new("h1").children(&["hello world"])])
+        .build_html();
 
     let stylesheet = css!(
         body {

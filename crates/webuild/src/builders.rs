@@ -1,17 +1,30 @@
 // mochou-p/webuild/crates/webuild/src/builders.rs
 
-use crate::{Tag, document};
+use crate::{Tag, application, document};
+use crate::tag::{Attribute, Child};
 
 
-#[derive(Default, Clone)]
+#[derive(Clone)]
 pub struct DocumentBuilder {
     lang:                Option<String>,
     charset:             Option<String>,
     responsive_viewport: bool,
     title:               Option<String>,
     css:                 Option<String>,
-    body_attributes:     Option<Vec<(String, String)>>,
-    body_children:       Option<Vec<String>>
+    body:                Tag
+}
+
+impl Default for DocumentBuilder {
+    fn default() -> Self {
+        Self {
+            lang:                None,
+            charset:             None,
+            responsive_viewport: false,
+            title:               None,
+            css:                 None,
+            body:                Tag::new("body")
+        }
+    }
 }
 
 impl DocumentBuilder {
@@ -40,10 +53,19 @@ impl DocumentBuilder {
         self
     }
 
+    pub fn with_body_attributes<'a>(mut self, attributes: impl IntoIterator<Item = &'a (impl AsRef<str> + 'a, impl Attribute + 'a)>) -> Self {
+        self.body = self.body.attributes(attributes);
+        self
+    }
+
+    pub fn with_body_children<'a>(mut self, children: impl IntoIterator<Item = &'a (impl Child + 'a)>) -> Self {
+        self.body = self.body.children(children);
+        self
+    }
+
     pub fn build_html(&self) -> String {
         let mut html_attributes = vec![];
         let mut head_children   = vec![];
-        let mut body            = Tag::new("body");
 
         if let Some(lang) = self.lang.as_ref() {
             html_attributes.push(("lang", lang.clone()));
@@ -68,21 +90,13 @@ impl DocumentBuilder {
             head_children.push(Tag::new("link").attributes(&[("rel", "stylesheet"), ("href", &css.clone())]));
         }
 
-        if let Some(body_attributes) = self.body_attributes.as_ref() {
-            body = body.attributes(body_attributes);
-        }
-
-        if let Some(body_children) = self.body_children.as_ref() {
-            body = body.children(body_children);
-        }
-
         document(&[
             Tag::new("!DOCTYPE").attributes(&[("html", "")]),
             Tag::new("html")
                 .attributes(&html_attributes)
                 .children(&[
                     Tag::new("head").children(&head_children),
-                    body
+                    self.body.clone()
                 ])
         ])
     }
@@ -90,7 +104,6 @@ impl DocumentBuilder {
     pub fn build_xhtml(&self) -> String {
         let mut html_attributes = vec![("xmlns", String::from("http://www.w3.org/1999/xhtml"))];
         let mut head_children   = vec![];
-        let mut body            = Tag::new("body");
 
         if let Some(lang) = self.lang.as_ref() {
             html_attributes.push(("xml:lang", lang.clone()));
@@ -98,11 +111,11 @@ impl DocumentBuilder {
         }
 
         if let Some(charset) = self.charset.as_ref() {
-            head_children.push(Tag::new("meta").xattributes(&[("charset", charset.clone())]));
+            head_children.push(Tag::new("meta").attributes(&[("charset", charset.clone())]));
         }
 
         if self.responsive_viewport {
-            head_children.push(Tag::new("meta").xattributes(&[
+            head_children.push(Tag::new("meta").attributes(&[
                 ("name",    "viewport"                             ),
                 ("content", "width=device-width, initial-scale=1.0")
             ]));
@@ -113,29 +126,21 @@ impl DocumentBuilder {
         }
 
         if let Some(css) = self.css.as_ref() {
-            head_children.push(Tag::new("link").xattributes(&[("rel", "stylesheet"), ("href", &css.clone())]));
+            head_children.push(Tag::new("link").attributes(&[("rel", "stylesheet"), ("href", &css.clone())]));
         }
 
-        if let Some(body_attributes) = self.body_attributes.as_ref() {
-            body = body.xattributes(body_attributes);
-        }
-
-        if let Some(body_children) = self.body_children.as_ref() {
-            body = body.children(body_children);
-        }
-
-        document(&[
-            Tag::new("!DOCTYPE").xattributes(&[
+        application(&[
+            Tag::new("!DOCTYPE").attributes(&[
                 ("html",                                             ""),
                 ("PUBLIC",                                           ""),
                 ("\"-//W3C//DTD XHTML 1.1//EN\"",                    ""),
                 ("\"http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd\"", "")
             ]),
             Tag::new("html")
-                .xattributes(&html_attributes)
+                .attributes(&html_attributes)
                 .children(&[
                     Tag::new("head").children(&head_children),
-                    body
+                    self.body.clone()
                 ])
         ])
     }
