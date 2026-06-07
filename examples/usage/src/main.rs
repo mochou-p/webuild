@@ -9,16 +9,16 @@ use std::path::Path;
 
 
 fn main() {
-    let document = webuild::document(vec![
-        Tag::new("html").children(vec![
-            Tag::new("head").children(vec![
-                Tag::new("link").attributes(vec![
+    let document = webuild::document(&[
+        Tag::new("html").children(&[
+            Tag::new("head").children(&[
+                Tag::new("link").attributes(&[
                     ("rel",  "stylesheet"),
                     ("href", "style.css" )
                 ])
             ]),
-            Tag::new("body").children(vec![
-                Tag::new("h1").children(vec!["hello world"])
+            Tag::new("body").children(&[
+                Tag::new("h1").children(&["hello world"])
             ])
         ])
     ]);
